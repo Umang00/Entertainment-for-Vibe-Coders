@@ -75,8 +75,8 @@ export const geminiService = {
       type: Type.OBJECT,
       properties: {
         name: { type: Type.STRING },
-        hook: { type: Type.STRING, description: "The 'Uber for X' or 'Airbnb for Y' analogy. Keep it short and punchy." },
-        pitch: { type: Type.STRING, description: "Simple, easy-to-understand explanation of what it does. Avoid complex jargon." },
+        hook: { type: Type.STRING, description: "The 'X for Y' analogy. e.g., 'Uber for Bodyguards'. Keep it short." },
+        pitch: { type: Type.STRING, description: "Simple, plain English explanation of the value. No jargon." },
         valuation: { type: Type.STRING, description: "A realistic valuation (e.g., '$5M Seed')" }
       },
       required: ["name", "hook", "pitch", "valuation"]
@@ -85,18 +85,19 @@ export const geminiService = {
     try {
       const response = await ai.models.generateContent({
         model: MODEL_NAME,
-        contents: `Generate a cool, useful startup idea specifically for developers or tech-savvy people. 
+        contents: `Generate a unique, edgy, "Blue Ocean" startup idea. 
         
         Guidelines:
-        1. **Simple Language**: Explain it simply. No heavy VC words like "synergy", "paradigm", or "ecosystem".
-        2. **The Hook**: You MUST provide a relatable analogy (e.g., "Tinder for Co-founders", "Spotify for API Logs", "Discord for Introverts").
-        3. **The Idea**: It should be something a developer would hear and say, "Actually, I would use that." It can be niche, fun, or slightly weird, but useful.
+        1. **Scope**: Do NOT limit this to developer tools. It can be Consumer, B2B, Social, Health, or Lifestyle. 
+        2. **The Idea**: It should be an "Edgy" or "Weird" idea that big companies are ignoring, but has a real market. Think "Unusual but makes sense".
+        3. **Language**: Use plain, simple English. No corporate buzzwords like "synergy" or "paradigm".
+        4. **The Hook**: You MUST provide a clear "X for Y" analogy (e.g., "Uber for private investigators", "Tinder for co-founders", "Airbnb for glamping").
         
         Example Output format:
-        Name: "GitGhost"
-        Hook: "Snapchat for Code"
-        Pitch: "You send a pull request, they review it, and then the code deletes itself after 24 hours. Perfect for sensitive experiments."
-        Valuation: "$2M Pre-Seed"`,
+        Name: "NightOwl"
+        Hook: "Uber for Bodyguards"
+        Pitch: "On-demand personal security for walking home late at night. You press a button, and a licensed security guard walks you to your door."
+        Valuation: "$3M Seed"`,
         config: {
           responseMimeType: "application/json",
           responseSchema: schema,
@@ -109,10 +110,10 @@ export const geminiService = {
       return JSON.parse(text) as StartupIdea;
     } catch (error) {
       return {
-        name: "RubberDuck.ai",
-        hook: "Therapy for Programmers",
-        pitch: "An AI voice assistant that just listens to you explain your bugs and occasionally says 'Interesting, tell me more' until you solve it yourself.",
-        valuation: "$1M Bootstrapped"
+        name: "Rent-A-Grandma",
+        hook: "Uber for Grandmas",
+        pitch: "On-demand grandmas who come over to cook comfort food, knit you a sweater, and tell you that you're too thin. Pure wholesomeness service.",
+        valuation: "$500k Bootstrapped"
       };
     }
   },
