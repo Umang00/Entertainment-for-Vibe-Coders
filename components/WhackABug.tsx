@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { audioService } from '../services/audioService';
 import { Bug, Skull, Play, RotateCcw, Zap, Shield, Swords, Flame, Volume2, VolumeX } from 'lucide-react';
 
 interface GameBug {
@@ -46,67 +47,6 @@ const DIFFICULTY_CONFIG: Record<DifficultyLevel, { label: string; interval: numb
   }
 };
 
-// Sound Engine
-const createSoundEngine = () => {
-  const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-  
-  const playTone = (freq: number, type: OscillatorType, duration: number, vol = 0.1) => {
-    if (ctx.state === 'suspended') ctx.resume();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(vol, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
-  };
-
-  const playNoise = (duration: number) => {
-    if (ctx.state === 'suspended') ctx.resume();
-    const bufferSize = ctx.sampleRate * duration;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
-    noise.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start();
-  };
-
-  return {
-    splat: () => {
-      playTone(150, 'sawtooth', 0.1, 0.1);
-      playNoise(0.1);
-    },
-    tick: () => {
-      playTone(800, 'square', 0.05, 0.05);
-    },
-    gameOver: () => {
-      if (ctx.state === 'suspended') ctx.resume();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.setValueAtTime(400, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(50, ctx.currentTime + 1);
-      osc.type = 'sawtooth';
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 1);
-    }
-  };
-};
-
 export const WhackABug: React.FC = () => {
   const [bugs, setBugs] = useState<GameBug[]>([]);
   const bugsRef = useRef<GameBug[]>([]); // Ref to access bugs in timer callback
@@ -120,25 +60,17 @@ export const WhackABug: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<number>(0);
   const lastSpawnTime = useRef<number>(0);
-  const soundEngine = useRef<ReturnType<typeof createSoundEngine> | null>(null);
 
   useEffect(() => {
     bugsRef.current = bugs;
   }, [bugs]);
 
-  const initAudio = () => {
-    if (!soundEngine.current) {
-      soundEngine.current = createSoundEngine();
-    }
-  };
-
-  const playSound = (type: 'splat' | 'tick' | 'gameOver') => {
-    if (muted || !soundEngine.current) return;
-    soundEngine.current[type]();
-  };
+  // Sync mute state with centralized service
+  useEffect(() => {
+    audioService.setMuted(muted);
+  }, [muted]);
 
   const startGame = () => {
-    initAudio();
     setScore(0);
     setPenalty(0);
     setBugs([]);
@@ -149,7 +81,7 @@ export const WhackABug: React.FC = () => {
 
   const handleGameOver = useCallback(() => {
     setGameState('GAME_OVER');
-    playSound('gameOver');
+    audioService.playGameOver();
     
     // Calculate Penalty
     const leftoverCount = bugsRef.current.length;
@@ -158,7 +90,7 @@ export const WhackABug: React.FC = () => {
     
     setPenalty(totalPenalty);
     setScore(prev => prev - totalPenalty);
-  }, [difficulty, muted]);
+  }, [difficulty]);
 
   // Timer Effect - Handles Ticking and End Game check
   useEffect(() => {
@@ -171,7 +103,7 @@ export const WhackABug: React.FC = () => {
 
     // Play tick sound (except at start)
     if (timeLeft < DIFFICULTY_CONFIG[difficulty].duration) {
-       playSound('tick');
+       audioService.playTimerTick();
     }
 
     const timer = setInterval(() => {
@@ -214,7 +146,7 @@ export const WhackABug: React.FC = () => {
   }, [gameState, difficulty]);
 
   const whack = (id: number) => {
-    playSound('splat');
+    audioService.playBugSplat();
     const points = 100 * DIFFICULTY_CONFIG[difficulty].multiplier;
     setScore(prev => prev + Math.floor(points));
     setBugs(prev => prev.filter(b => b.id !== id));

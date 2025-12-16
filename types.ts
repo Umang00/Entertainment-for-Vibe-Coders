@@ -6,7 +6,8 @@ export enum View {
   WHACK_A_BUG = 'WHACK_A_BUG',
   ROAST = 'ROAST',
   STARTUP = 'STARTUP',
-  ZEN = 'ZEN'
+  ZEN = 'ZEN',
+  VOID = 'VOID'
 }
 
 export interface TriviaQuestion {
@@ -24,8 +25,8 @@ export interface StartupIdea {
 }
 
 export interface TypingSnippet {
-  code: string;
   language: string;
+  code: string;
 }
 
 export interface NavItem {

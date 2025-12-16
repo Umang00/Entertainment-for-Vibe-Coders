@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, NavItem } from '../types';
-import { Terminal, Gamepad2, Flame, Rocket, BrainCircuit, Wind } from 'lucide-react';
+import { Terminal, Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
 
 interface NavigationProps {
   currentView: View;
@@ -13,6 +13,7 @@ const navItems: NavItem[] = [
   { id: View.ROAST, label: 'Roast API', icon: <Flame size={24} />, description: 'Get Cooked' },
   { id: View.STARTUP, label: 'Ventures', icon: <Rocket size={24} />, description: 'Niche Ideas' },
   { id: View.TRIVIA, label: 'Geek Trivia', icon: <BrainCircuit size={24} />, description: 'Nerd Check' },
+  { id: View.VOID, label: 'The Void', icon: <Eye size={24} />, description: 'Surprise Me' },
   { id: View.ZEN, label: 'Zen Mode', icon: <Wind size={24} />, description: 'Breathe' },
 ];
 

@@ -6,11 +6,12 @@ import { WhackABug } from './components/WhackABug';
 import { Roast } from './components/Roast';
 import { StartupRoulette } from './components/StartupRoulette';
 import { ZenMode } from './components/ZenMode';
-import { Gamepad2, Flame, Rocket, BrainCircuit, Wind } from 'lucide-react';
+import { TheVoid } from './components/TheVoid';
+import { Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
 
 const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) => {
   return (
-    <div className="p-8 max-w-5xl mx-auto w-full flex flex-col justify-center min-h-screen pb-20">
+    <div className="p-8 max-w-6xl mx-auto w-full flex flex-col justify-center min-h-screen pb-20">
       <header className="mb-16 text-center">
         <h1 className="text-5xl md:text-7xl font-black text-white mb-4 tracking-tighter">
           WAITING<span className="text-blue-500">.ROOM</span>
@@ -21,11 +22,11 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
         </p>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* Card 1: Whack-a-Bug */}
         <div 
           onClick={() => onNavigate(View.WHACK_A_BUG)}
-          className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-green-500/50 overflow-hidden md:col-span-1"
+          className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-green-500/50 overflow-hidden"
         >
           <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
             <Gamepad2 size={120} />
@@ -69,14 +70,14 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
                <Flame size={28} />
             </div>
             <h3 className="text-2xl font-bold text-white mb-2">Roast Master</h3>
-            <p className="text-gray-400 font-medium">Get absolutely destroyed by an AI. Type in "My Code" and cry.</p>
+            <p className="text-gray-400 font-medium">Get absolutely destroyed by an AI. Type in "My Code".</p>
           </div>
         </div>
 
         {/* Card 4: Trivia */}
         <div 
            onClick={() => onNavigate(View.TRIVIA)}
-           className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-blue-500/50 overflow-hidden lg:col-span-2"
+           className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-blue-500/50 overflow-hidden"
         >
           <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
             <BrainCircuit size={120} />
@@ -86,11 +87,28 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
                <BrainCircuit size={28} />
             </div>
             <h3 className="text-2xl font-bold text-white mb-2">Geek Trivia</h3>
-            <p className="text-gray-400 font-medium">Test your knowledge on things that actually matter. Sci-fi, Games, and Memes.</p>
+            <p className="text-gray-400 font-medium">Test your knowledge on things that actually matter.</p>
           </div>
         </div>
 
-        {/* Card 5: Zen Mode */}
+        {/* Card 5: The Void (New) */}
+        <div 
+           onClick={() => onNavigate(View.VOID)}
+           className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-purple-600/50 overflow-hidden"
+        >
+          <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Eye size={120} />
+          </div>
+           <div className="relative z-10">
+            <div className="w-12 h-12 bg-purple-600/20 rounded-2xl flex items-center justify-center mb-6 text-purple-400 group-hover:scale-110 transition-transform">
+               <Eye size={28} />
+            </div>
+            <h3 className="text-2xl font-bold text-white mb-2">The Void</h3>
+            <p className="text-gray-400 font-medium">Random chaos. Gossip, dark facts, and spicy confessions.</p>
+          </div>
+        </div>
+
+        {/* Card 6: Zen Mode */}
         <div 
            onClick={() => onNavigate(View.ZEN)}
            className="group relative bg-[#131722] hover:bg-[#1a202e] border border-gray-800 p-8 rounded-3xl cursor-pointer transition-all hover:border-teal-500/50 overflow-hidden"
@@ -103,7 +121,7 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
                <Wind size={28} />
             </div>
             <h3 className="text-2xl font-bold text-white mb-2">Zen Mode</h3>
-            <p className="text-gray-400 font-medium">Breathe. Touch grass (virtually).</p>
+            <p className="text-gray-400 font-medium">Breathe. Touch grass (virtually). Reset your mental stack.</p>
           </div>
         </div>
 
@@ -123,6 +141,7 @@ export default function App() {
       case View.ROAST: return <Roast />;
       case View.STARTUP: return <StartupRoulette />;
       case View.ZEN: return <ZenMode />;
+      case View.VOID: return <TheVoid />;
       default: return <Dashboard onNavigate={setCurrentView} />;
     }
   };

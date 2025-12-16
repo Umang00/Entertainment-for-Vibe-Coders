@@ -1,10 +1,38 @@
-import { GoogleGenAI, Type, Schema } from "@google/genai";
+
+import { GoogleGenAI, Type, Schema, Modality } from "@google/genai";
 import { TriviaQuestion, StartupIdea, TypingSnippet } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 const MODEL_NAME = 'gemini-2.5-flash';
 
 export const geminiService = {
+  /**
+   * Fetches raw PCM audio for text-to-speech.
+   * Uses gemini-2.5-flash-preview-tts with the 'Kore' voice (Female/Calm).
+   */
+  async getTTSAudio(text: string): Promise<string | undefined> {
+    try {
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash-preview-tts",
+        contents: {
+            parts: [{ text }]
+        },
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Kore' }
+            }
+          }
+        }
+      });
+      return response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+    } catch (error) {
+      console.error("TTS Fetch Error:", error);
+      return undefined;
+    }
+  },
+
   /**
    * Fetches a Pop Culture / Geek Trivia question.
    */
@@ -119,26 +147,26 @@ export const geminiService = {
   },
 
   /**
-   * Fetches a code snippet for typing practice.
+   * Generates a code snippet for typing practice.
    */
   async getTypingSnippet(): Promise<TypingSnippet> {
     const schema: Schema = {
       type: Type.OBJECT,
       properties: {
-        code: { type: Type.STRING, description: "A code snippet (5-8 lines)" },
-        language: { type: Type.STRING, description: "Programming language name" }
+        language: { type: Type.STRING, description: "The programming language (e.g. TypeScript, Python, Rust)" },
+        code: { type: Type.STRING, description: "A valid, idiomatic code snippet. 5-10 lines long. No comments." }
       },
-      required: ["code", "language"]
+      required: ["language", "code"]
     };
 
     try {
       const response = await ai.models.generateContent({
         model: MODEL_NAME,
-        contents: "Generate a short, clean code snippet (5-8 lines) for a typing speed test. Use languages like Python, TypeScript, Go, or Rust. Do not include markdown formatting or comments.",
+        contents: "Generate a random, clean code snippet for a typing speed test. It should be real, compilable code. Avoid comments to keep it pure code.",
         config: {
           responseMimeType: "application/json",
           responseSchema: schema,
-          temperature: 0.5,
+          temperature: 0.8,
         }
       });
 
@@ -146,10 +174,37 @@ export const geminiService = {
       if (!text) throw new Error("No response");
       return JSON.parse(text) as TypingSnippet;
     } catch (error) {
+      console.error("Typing Snippet Fetch Error:", error);
       return {
-        code: "const fib = (n) => {\n  if (n <= 1) return n;\n  return fib(n - 1) + fib(n - 2);\n};",
-        language: "JavaScript"
+        language: "TypeScript",
+        code: "function add(a: number, b: number): number {\n  return a + b;\n}"
       };
+    }
+  },
+
+  /**
+   * Generates random weirdness for The Void.
+   */
+  async getVoidContent(): Promise<string> {
+    try {
+      const response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: `Generate a SHORT (under 50 words), random piece of text. 
+        
+        Roll a virtual dice and pick ONE of these categories:
+        1. A fake, spicy "Anonymous Developer Confession" (e.g., "I deleted the database and blamed AWS").
+        2. A dark, funny conspiracy theory about technology or the universe.
+        3. An "Existential Fact" that makes the user question reality.
+        4. A "Glitch in the Simulation" observation.
+
+        Do NOT label the category. Just provide the text. Make it weird, funny, or mind-blowing.`,
+        config: {
+          temperature: 1.2, // High creativity
+        }
+      });
+      return response.text?.trim() || "The Void is silent today.";
+    } catch (error) {
+      return "404: Reality not found.";
     }
   },
 

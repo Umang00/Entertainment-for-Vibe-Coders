@@ -1,17 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { geminiService } from '../services/geminiService';
+import { audioService } from '../services/audioService';
 import { StartupIdea } from '../types';
-import { Rocket, RefreshCcw, Sparkles } from 'lucide-react';
+import { Rocket, RefreshCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 
 export const StartupRoulette: React.FC = () => {
   const [idea, setIdea] = useState<StartupIdea | null>(null);
   const [loading, setLoading] = useState(false);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    audioService.setMuted(muted);
+  }, [muted]);
 
   const fetchIdea = async () => {
     setLoading(true);
+    audioService.playStartupSpin();
     try {
       const data = await geminiService.getStartupIdea();
       setIdea(data);
+      audioService.playStartupReveal();
     } catch (e) {
       console.error(e);
     } finally {
@@ -20,7 +28,16 @@ export const StartupRoulette: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-full items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+    <div className="flex flex-col h-full items-center justify-center p-6 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] relative">
+      
+      {/* Sound Control */}
+      <button 
+        onClick={() => setMuted(!muted)}
+        className="absolute top-6 right-6 p-2 rounded-full bg-black/30 text-white/50 hover:text-white hover:bg-black/50 transition-colors backdrop-blur-sm"
+      >
+        {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+      </button>
+
       <div className="text-center mb-10">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-purple-500/30 mb-6 transform -rotate-3">
           <Rocket size={32} className="text-white" />
