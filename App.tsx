@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect, useRef } from 'react';
 import { View } from './types';
 import { Navigation } from './components/Navigation';
 import { TriviaGame } from './components/TriviaGame';
@@ -8,6 +9,71 @@ import { StartupRoulette } from './components/StartupRoulette';
 import { ZenMode } from './components/ZenMode';
 import { TheVoid } from './components/TheVoid';
 import { Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
+
+// --- Boss Mode Component ---
+const FakeTerminal: React.FC = () => {
+  const [lines, setLines] = useState<string[]>([
+    "root@dev-station:~/projects/core-engine# make build",
+    "[0%] Checking dependencies...",
+    "[5%] Loading configuration from /etc/config.json",
+  ]);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const logs = [
+      "INFO: Optimizing graphics pipeline...",
+      "WARN: Deprecated API usage in module 'legacy_auth'",
+      "Compiling src/main.cpp...",
+      "Compiling src/utils/helper.cpp...",
+      "Compiling src/network/socket_manager.cpp...",
+      "[25%] Objects linked successfully",
+      "npm WARN deprecated core-js@2.6.12: Please upgrade to version 3",
+      "Downloading binary artifacts (45MB)...",
+      "........................................",
+      "Verifying checksums... OK",
+      "[INFO] Garbage collector run: 12ms",
+      "Allocating memory block 0x004F3A...",
+      "Running unit tests...",
+      "Test suite 'Auth' passed (34/34)",
+      "Test suite 'Database' passed (12/12)",
+      "Test suite 'UI' failed (1/50) - Retrying...",
+      "WARN: Memory usage high (89%)",
+      "Clearing cache...",
+      "Rebuilding index...",
+      "Fetching remote origin...",
+      "Merge conflict in src/App.tsx (auto-resolved)",
+      "Deploying to staging environment...",
+      "Waiting for cluster to be ready...",
+      "[99%] Finalizing build...",
+    ];
+
+    const interval = setInterval(() => {
+      setLines((prev) => {
+        const newLine = logs[Math.floor(Math.random() * logs.length)];
+        const timestamp = new Date().toISOString().split('T')[1].slice(0, 8);
+        return [...prev.slice(-20), `[${timestamp}] ${newLine}`];
+      });
+    }, 800);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [lines]);
+
+  return (
+    <div className="fixed inset-0 bg-black text-green-500 font-mono text-sm p-4 z-[9999] overflow-hidden leading-snug">
+      {lines.map((line, i) => (
+        <div key={i} className="break-all whitespace-pre-wrap font-mono opacity-90">
+          {line}
+        </div>
+      ))}
+      <div className="animate-pulse">_</div>
+      <div ref={endRef} />
+    </div>
+  );
+};
 
 const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) => {
   return (
@@ -20,6 +86,16 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
           The code is compiling. The AI is hallucinating. <br/>
           Stop pretending to work and kill some time.
         </p>
+        
+        <div className="mt-10 flex justify-center">
+           <div className="group relative bg-gray-900/40 hover:bg-[#1a202e] border border-gray-800/60 hover:border-blue-500/50 px-8 py-4 rounded-full transition-all duration-300 hover:shadow-[0_0_25px_rgba(59,130,246,0.15)] cursor-default backdrop-blur-sm">
+              <p className="text-gray-500 font-mono text-sm md:text-base tracking-wide flex items-center gap-3 group-hover:text-gray-200 transition-colors duration-300">
+                  Never get caught by your manager, press 
+                  <span className="px-2 py-1 bg-gray-800 border-b-2 border-gray-700 rounded text-gray-300 font-bold text-xs shadow-sm group-hover:border-blue-500 group-hover:text-blue-400 group-hover:bg-blue-900/30 transition-all duration-300 transform group-hover:-translate-y-0.5">ESC</span> 
+                  for boss mode.
+              </p>
+           </div>
+        </div>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -132,6 +208,18 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
 
 export default function App() {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
+  const [bossMode, setBossMode] = useState(false);
+
+  // Boss Mode Trigger
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setBossMode((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const renderView = () => {
     switch (currentView) {
@@ -145,6 +233,10 @@ export default function App() {
       default: return <Dashboard onNavigate={setCurrentView} />;
     }
   };
+
+  if (bossMode) {
+    return <FakeTerminal />;
+  }
 
   return (
     <div className="flex h-screen bg-[#0b0f19] text-gray-200 overflow-hidden font-sans selection:bg-pink-500/30">

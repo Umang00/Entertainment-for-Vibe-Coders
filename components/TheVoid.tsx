@@ -8,10 +8,11 @@ export const TheVoid: React.FC = () => {
   const [content, setContent] = useState<string | null>(null);
   const [displayedText, setDisplayedText] = useState('');
   const [loading, setLoading] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === 'true');
 
   useEffect(() => {
     audioService.setMuted(muted);
+    localStorage.setItem('ct_muted', muted.toString());
   }, [muted]);
 
   // Typewriter Effect Logic

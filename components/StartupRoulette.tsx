@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { geminiService } from '../services/geminiService';
 import { audioService } from '../services/audioService';
@@ -7,10 +8,11 @@ import { Rocket, RefreshCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 export const StartupRoulette: React.FC = () => {
   const [idea, setIdea] = useState<StartupIdea | null>(null);
   const [loading, setLoading] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === 'true');
 
   useEffect(() => {
     audioService.setMuted(muted);
+    localStorage.setItem('ct_muted', muted.toString());
   }, [muted]);
 
   const fetchIdea = async () => {

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Wind, Volume2, VolumeX, Loader2 } from 'lucide-react';
 import { audioService } from '../services/audioService';
@@ -5,7 +6,7 @@ import { audioService } from '../services/audioService';
 export const ZenMode: React.FC = () => {
   const [phase, setPhase] = useState<'Inhale' | 'Hold' | 'Exhale'>('Inhale');
   const [seconds, setSeconds] = useState(4);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === 'true');
   const [gameState, setGameState] = useState<'LOADING' | 'ACTIVE'>('LOADING');
 
   // Initial Startup
@@ -38,9 +39,11 @@ export const ZenMode: React.FC = () => {
     };
   }, []); // Run once on mount
 
-  // Handle Mute Toggling
+  // Handle Mute Toggling & Persistence
   useEffect(() => {
     audioService.setMuted(muted);
+    localStorage.setItem('ct_muted', muted.toString());
+    
     if (!muted && gameState === 'ACTIVE') {
       audioService.startZenDrone();
     } else {

@@ -57,7 +57,7 @@ export const WhackABug: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState(30);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('MEDIUM');
   const [penalty, setPenalty] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === 'true');
   
   const containerRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef<number>(0);
@@ -67,9 +67,10 @@ export const WhackABug: React.FC = () => {
     bugsRef.current = bugs;
   }, [bugs]);
 
-  // Sync mute state with centralized service
+  // Sync mute state with centralized service & persistence
   useEffect(() => {
     audioService.setMuted(muted);
+    localStorage.setItem('ct_muted', muted.toString());
   }, [muted]);
 
   // Load High Score

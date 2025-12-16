@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { geminiService } from '../services/geminiService';
 import { audioService } from '../services/audioService';
@@ -9,7 +10,7 @@ export const TriviaGame: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(() => localStorage.getItem('ct_muted') === 'true');
 
   const fetchNewQuestion = async () => {
     setLoading(true);
@@ -30,6 +31,7 @@ export const TriviaGame: React.FC = () => {
 
   useEffect(() => {
     audioService.setMuted(muted);
+    localStorage.setItem('ct_muted', muted.toString());
   }, [muted]);
 
   const handleSelect = (index: number) => {
