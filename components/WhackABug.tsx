@@ -1,6 +1,7 @@
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { audioService } from '../services/audioService';
-import { Bug, Skull, Play, RotateCcw, Zap, Shield, Swords, Flame, Volume2, VolumeX } from 'lucide-react';
+import { Bug, Skull, Play, RotateCcw, Zap, Shield, Swords, Flame, Volume2, VolumeX, Trophy } from 'lucide-react';
 
 interface GameBug {
   id: number;
@@ -51,6 +52,7 @@ export const WhackABug: React.FC = () => {
   const [bugs, setBugs] = useState<GameBug[]>([]);
   const bugsRef = useRef<GameBug[]>([]); // Ref to access bugs in timer callback
   const [score, setScore] = useState(0);
+  const [highScore, setHighScore] = useState(0);
   const [gameState, setGameState] = useState<'IDLE' | 'PLAYING' | 'GAME_OVER'>('IDLE');
   const [timeLeft, setTimeLeft] = useState(30);
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('MEDIUM');
@@ -69,6 +71,22 @@ export const WhackABug: React.FC = () => {
   useEffect(() => {
     audioService.setMuted(muted);
   }, [muted]);
+
+  // Load High Score
+  useEffect(() => {
+    const saved = localStorage.getItem('whackabug_highscore');
+    if (saved) setHighScore(parseInt(saved, 10));
+  }, []);
+
+  // Update High Score logic
+  useEffect(() => {
+    if (gameState === 'GAME_OVER') {
+      if (score > highScore) {
+        setHighScore(score);
+        localStorage.setItem('whackabug_highscore', score.toString());
+      }
+    }
+  }, [gameState, score, highScore]);
 
   const startGame = () => {
     setScore(0);
@@ -161,6 +179,10 @@ export const WhackABug: React.FC = () => {
           <span className={`text-3xl font-black font-mono transition-colors duration-300 ${score < 0 ? 'text-red-500' : 'text-white'}`}>
             {score.toLocaleString()}
           </span>
+          <div className="flex items-center gap-1 text-yellow-500/80 mt-1">
+            <Trophy size={10} />
+            <span className="text-[10px] font-mono uppercase tracking-widest">Best: {highScore.toLocaleString()}</span>
+          </div>
         </div>
         
         {/* Difficulty & Sound Controls */}
@@ -189,6 +211,12 @@ export const WhackABug: React.FC = () => {
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0f172a]/90 z-20 backdrop-blur-sm p-6">
             <Bug size={64} className="text-green-500 mb-4 animate-bounce" />
             <h2 className="text-4xl font-black text-white mb-2 tracking-tight">BUG SMASHER</h2>
+            
+            <div className="flex items-center gap-2 mb-6 px-4 py-1.5 bg-yellow-500/10 rounded-full border border-yellow-500/20 text-yellow-500">
+              <Trophy size={14} />
+              <span className="font-mono text-sm font-bold tracking-widest">HIGH SCORE: {highScore.toLocaleString()}</span>
+            </div>
+
             <p className="text-gray-400 mb-8 max-w-md text-center">
               Clear the bugs before the deadline. Unfixed bugs will cost you points!
             </p>
@@ -232,9 +260,16 @@ export const WhackABug: React.FC = () => {
             <h2 className="text-4xl font-black text-white mb-2">DEPLOYMENT FAILED</h2>
             
             <div className="bg-gray-800/50 p-6 rounded-xl border border-gray-700 mb-8 text-center min-w-[300px]">
+              
+              {score === highScore && score > 0 && (
+                <div className="mb-4 inline-flex items-center gap-2 px-3 py-1 bg-yellow-500 text-black font-bold text-xs rounded-full uppercase tracking-widest animate-pulse">
+                  <Trophy size={12} /> New High Score!
+                </div>
+              )}
+
               <div className="mb-4">
                 <span className="text-gray-400 text-sm uppercase tracking-widest">Final Score</span>
-                <div className={`text-4xl font-black ${score < 0 ? 'text-red-500' : 'text-green-400'}`}>{score}</div>
+                <div className={`text-4xl font-black ${score < 0 ? 'text-red-500' : 'text-green-400'}`}>{score.toLocaleString()}</div>
               </div>
               
               {penalty > 0 && (

@@ -6,6 +6,7 @@ import { Eye, Volume2, VolumeX, Sparkles } from 'lucide-react';
 
 export const TheVoid: React.FC = () => {
   const [content, setContent] = useState<string | null>(null);
+  const [displayedText, setDisplayedText] = useState('');
   const [loading, setLoading] = useState(false);
   const [muted, setMuted] = useState(false);
 
@@ -13,9 +14,30 @@ export const TheVoid: React.FC = () => {
     audioService.setMuted(muted);
   }, [muted]);
 
+  // Typewriter Effect Logic
+  useEffect(() => {
+    if (!content) return;
+    
+    let i = 0;
+    setDisplayedText('');
+    
+    const interval = setInterval(() => {
+      setDisplayedText(content.substring(0, i + 1));
+      i++;
+      if (i === content.length) {
+        clearInterval(interval);
+      }
+    }, 40); // 40ms per character
+    
+    return () => {
+      clearInterval(interval);
+    };
+  }, [content]);
+
   const enterTheVoid = async () => {
     setLoading(true);
     setContent(null);
+    setDisplayedText('');
     audioService.playVoidEnter();
     try {
       const result = await geminiService.getVoidContent();
@@ -40,7 +62,7 @@ export const TheVoid: React.FC = () => {
       {/* Ambient Background */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-purple-900/20 via-black to-black animate-pulse"></div>
 
-      <div className="relative z-10 max-w-xl px-6 text-center">
+      <div className="relative z-10 max-w-xl px-6 text-center w-full">
         
         {!content && !loading && (
           <div className="mb-12">
@@ -51,18 +73,20 @@ export const TheVoid: React.FC = () => {
           </div>
         )}
 
-        <div className="min-h-[200px] flex items-center justify-center mb-12">
+        {/* Content Container - Fixed height to minimize layout shifts during loading */}
+        <div className="min-h-[250px] flex items-center justify-center mb-12">
            {loading ? (
              <div className="relative">
                <div className="absolute inset-0 bg-purple-500 blur-xl opacity-20 animate-ping"></div>
                <Eye size={64} className="text-purple-500 animate-pulse" />
              </div>
            ) : content ? (
-             <div className="animate-in fade-in zoom-in duration-500">
-               <div className="text-xl md:text-2xl font-light text-gray-200 leading-relaxed font-mono border-l-2 border-purple-500 pl-6 text-left shadow-[0_0_50px_rgba(168,85,247,0.1)]">
-                 "{content}"
+             <div className="w-full">
+               <div className="text-xl md:text-2xl font-light text-gray-200 leading-relaxed font-mono border-l-2 border-purple-500 pl-6 text-left shadow-[0_0_50px_rgba(168,85,247,0.1)] min-h-[100px]">
+                 {/* Blinking cursor effect at the end of text */}
+                 "{displayedText}<span className="animate-pulse text-purple-500">_</span>"
                </div>
-               <div className="mt-4 text-right">
+               <div className="mt-4 text-right animate-in fade-in duration-1000 delay-500 fill-mode-forwards opacity-0" style={{ animationDelay: '1s' }}>
                  <span className="text-xs text-purple-500/50 uppercase tracking-widest">— Transmitted from the ether</span>
                </div>
              </div>
