@@ -26,7 +26,7 @@ export const ZenMode: React.FC = () => {
       setGameState('ACTIVE');
       if (!muted) {
         audioService.startZenDrone();
-        audioService.playZenVoice("Breathe in");
+        audioService.playZenVoice("Breathe in deeply");
       }
     };
 
@@ -61,15 +61,15 @@ export const ZenMode: React.FC = () => {
           // Time to switch phase
           setPhase((current) => {
             if (current === 'Inhale') {
-               audioService.playZenVoice("Hold");
+               audioService.playZenVoice("Hold for a moment");
                return 'Hold';
             }
             if (current === 'Hold') {
-               audioService.playZenVoice("Exhale");
+               audioService.playZenVoice("Exhale slowly");
                return 'Exhale';
             }
             // Exhale -> Inhale
-            audioService.playZenVoice("Breathe in");
+            audioService.playZenVoice("Breathe in deeply");
             return 'Inhale';
           });
           return 4; 

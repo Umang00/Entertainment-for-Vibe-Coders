@@ -8,6 +8,7 @@ import { Roast } from './components/Roast';
 import { StartupRoulette } from './components/StartupRoulette';
 import { ZenMode } from './components/ZenMode';
 import { TheVoid } from './components/TheVoid';
+import { AboutDeveloper } from './components/AboutDeveloper';
 import { Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
 
 // --- Boss Mode Component ---
@@ -200,7 +201,6 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
             <p className="text-gray-400 font-medium">Breathe. Touch grass (virtually). Reset your mental stack.</p>
           </div>
         </div>
-
       </div>
     </div>
   );
@@ -230,6 +230,7 @@ export default function App() {
       case View.STARTUP: return <StartupRoulette />;
       case View.ZEN: return <ZenMode />;
       case View.VOID: return <TheVoid />;
+      case View.ABOUT: return <AboutDeveloper />;
       default: return <Dashboard onNavigate={setCurrentView} />;
     }
   };

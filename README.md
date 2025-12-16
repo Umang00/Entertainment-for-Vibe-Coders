@@ -1,11 +1,11 @@
 
-# CompileTime ⏳
+# Waiting Room ⏳
 
-**The Ultimate Developer Waiting Room**
+**The Ultimate Developer Distraction Tool**
 
 > "The code is compiling. The AI is hallucinating. Stop pretending to work and kill some time."
 
-CompileTime is a React-based web application designed specifically for developers. It provides a suite of high-quality, AI-powered mini-games and distractions to fill the void during long builds, deployments, or `npm install` sessions.
+Waiting Room is a React-based web application designed specifically for developers. It provides a suite of high-quality, AI-powered mini-games and distractions to fill the void during long builds, deployments, or `npm install` sessions.
 
 ## 🎮 Features
 

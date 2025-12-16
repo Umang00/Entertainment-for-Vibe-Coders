@@ -1,7 +1,7 @@
 
 # 🏗️ Architecture & Logic Guide
 
-This document explains the internal workings of **CompileTime**. Use this as a reference if you return to the project after a long break.
+This document explains the internal workings of **Waiting Room**. Use this as a reference if you return to the project after a long break.
 
 ## 📂 Folder Structure
 

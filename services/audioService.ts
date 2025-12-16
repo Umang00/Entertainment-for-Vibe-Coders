@@ -101,7 +101,8 @@ export class AudioService {
     this.isPreloadingZen = true;
     this.init(); // Ensure ctx exists
 
-    const phrases = ["Breathe in", "Hold", "Exhale"];
+    // UPDATED: Longer phrases generate calmer, better prosody and reduce failure rates.
+    const phrases = ["Breathe in deeply", "Hold for a moment", "Exhale slowly"];
     
     try {
       await Promise.all(phrases.map(async (text) => {

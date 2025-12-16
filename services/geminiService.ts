@@ -69,10 +69,10 @@ export const geminiService = {
     } catch (error) {
       console.error("Trivia Fetch Error:", error);
       return {
-        question: "In the movie 'The Matrix', what color is the pill that Neo takes to stay in Wonderland?",
-        options: ["Red", "Blue", "Green", "Purple"],
-        correctAnswerIndex: 1, // Actually Red wakes him up. Blue stays. "Take the blue pill... the story ends."
-        explanation: "Taking the Blue Pill would have allowed Neo to wake up in his bed and believe whatever he wanted to believe."
+        question: "What is the answer to Life, the Universe, and Everything according to 'The Hitchhiker's Guide to the Galaxy'?",
+        options: ["42", "24", "The Cake is a Lie", "To crush your enemies"],
+        correctAnswerIndex: 0, 
+        explanation: "Douglas Adams said he chose the number 42 because it was 'a completely ordinary number, a number of no magnitude'."
       };
     }
   },
@@ -110,16 +110,19 @@ export const geminiService = {
       required: ["name", "hook", "pitch", "valuation"]
     };
 
+    // Random seed to force variety
+    const seed = Math.floor(Math.random() * 1000000);
+
     try {
       const response = await ai.models.generateContent({
         model: MODEL_NAME,
-        contents: `Generate a unique, edgy, "Blue Ocean" startup idea. 
+        contents: `Generate a unique, edgy, "Blue Ocean" startup idea. Seed: ${seed}
         
         Guidelines:
-        1. **Scope**: Do NOT limit this to developer tools. It can be Consumer, B2B, Social, Health, or Lifestyle. 
-        2. **The Idea**: It should be an "Edgy" or "Weird" idea that big companies are ignoring, but has a real market. Think "Unusual but makes sense".
-        3. **Language**: Use plain, simple English. No corporate buzzwords like "synergy" or "paradigm".
-        4. **The Hook**: You MUST provide a clear "X for Y" analogy (e.g., "Uber for private investigators", "Tinder for co-founders", "Airbnb for glamping").
+        1. **Scope**: Do NOT stick to typical tech/AI apps. Explore weird sectors: Funeral Tech, Pet Psychology, Space Law, Underwater Mining, Extreme Sports Insurance, Niche Dating, etc.
+        2. **The Idea**: It should be an "Edgy" or "Weird" idea that big companies are ignoring. "So crazy it might work."
+        3. **Language**: Use plain, simple English. No corporate buzzwords.
+        4. **The Hook**: You MUST provide a clear "X for Y" analogy.
         
         Example Output format:
         Name: "NightOwl"
@@ -129,7 +132,7 @@ export const geminiService = {
         config: {
           responseMimeType: "application/json",
           responseSchema: schema,
-          temperature: 0.95,
+          temperature: 1.0, // Maximum randomness
         }
       });
 
@@ -186,25 +189,29 @@ export const geminiService = {
    * Generates random weirdness for The Void.
    */
   async getVoidContent(): Promise<string> {
+    // Random seed to force variety
+    const seed = Math.floor(Math.random() * 1000000);
+
     try {
       const response = await ai.models.generateContent({
         model: MODEL_NAME,
-        contents: `Generate a SHORT (under 50 words), random piece of text. 
+        contents: `Generate a SHORT (under 40 words), random piece of text for a "Void" transmission.
+        Random Seed: ${seed}
         
-        Roll a virtual dice and pick ONE of these categories:
-        1. A fake, spicy "Anonymous Developer Confession" (e.g., "I deleted the database and blamed AWS").
-        2. A dark, funny conspiracy theory about technology or the universe.
-        3. An "Existential Fact" that makes the user question reality.
-        4. A "Glitch in the Simulation" observation.
-
-        Do NOT label the category. Just provide the text. Make it weird, funny, or mind-blowing.`,
+        Pick ONE of these categories RANDOMLY (do not prioritize one):
+        1. **Industry Gossip**: A satirical, dark rumor about what *really* happens in Big Tech server rooms (e.g. "The cloud is just one guy named Dave").
+        2. **Spicy Confessions**: A thought from the perspective of a tired AI, a burnout engineer, or a sentient server rack.
+        3. **Uncomfortable Truths**: A weird fact about biology, entropy, or the end of the universe.
+        4. **Chaos**: A surreal, non-sequitur statement.
+        
+        Just provide the text. Make it atmospheric, slightly dark, or darkly funny.`,
         config: {
-          temperature: 1.2, // High creativity
+          temperature: 1.2, // Very high creativity
         }
       });
-      return response.text?.trim() || "The Void is silent today.";
+      return response.text?.trim() || "The abyss returns your gaze.";
     } catch (error) {
-      return "404: Reality not found.";
+      return "The connection to the Void has been severed by a firewall.";
     }
   },
 

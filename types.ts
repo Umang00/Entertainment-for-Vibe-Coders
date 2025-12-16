@@ -1,3 +1,4 @@
+
 import React from 'react';
 
 export enum View {
@@ -7,7 +8,8 @@ export enum View {
   ROAST = 'ROAST',
   STARTUP = 'STARTUP',
   ZEN = 'ZEN',
-  VOID = 'VOID'
+  VOID = 'VOID',
+  ABOUT = 'ABOUT'
 }
 
 export interface TriviaQuestion {

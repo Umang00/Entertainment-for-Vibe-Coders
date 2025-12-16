@@ -1,5 +1,5 @@
 
-# 🧩 How to Convert CompileTime to a VS Code Extension
+# 🧩 How to Convert Waiting Room to a VS Code Extension
 
 This guide assumes you have never built a VS Code extension before. It outlines the exact steps to take this React web app and package it into a `.vsix` file that can be installed on VS Code.
 
@@ -26,13 +26,13 @@ We will not "convert" the existing folder directly. Instead, we will create a *n
     yo code
     ```
     *   **Select:** `New Extension (TypeScript)`
-    *   **Name:** `CompileTime`
-    *   **Identifier:** `compile-time`
+    *   **Name:** `Waiting Room`
+    *   **Identifier:** `waiting-room`
     *   **Description:** `Developer distraction tool`
     *   **Package Manager:** `npm` (or `yarn` if you prefer)
 
 3.  **Prepare the Folder:**
-    Inside your new `CompileTime` folder, create a new folder named `webview-ui`.
+    Inside your new `Waiting Room` folder, create a new folder named `webview-ui`.
 
 ---
 
@@ -63,10 +63,10 @@ Open `src/extension.ts` in your new project. This is the "Backend" of the extens
     import * as vscode from 'vscode';
 
     export function activate(context: vscode.ExtensionContext) {
-      const disposable = vscode.commands.registerCommand('compiletime.start', () => {
+      const disposable = vscode.commands.registerCommand('waitingroom.start', () => {
         // Create the panel
         const panel = vscode.window.createWebviewPanel(
-          'compileTime',
+          'waitingRoom',
           'Waiting Room',
           vscode.ViewColumn.One,
           {
@@ -82,7 +82,7 @@ Open `src/extension.ts` in your new project. This is the "Backend" of the extens
         panel.webview.html = getWebviewContent(panel.webview, context.extensionUri);
         
         // PASS THE API KEY (See Phase 4)
-        const apiKey = vscode.workspace.getConfiguration('compileTime').get('apiKey');
+        const apiKey = vscode.workspace.getConfiguration('waitingRoom').get('apiKey');
         panel.webview.postMessage({ command: 'SET_KEY', key: apiKey });
       });
 
@@ -101,11 +101,11 @@ You must ask the user to provide their own key.
     Add a configuration section so users can enter their key in VS Code Settings.
     ```json
     "contributes": {
-      "commands": [{ "command": "compiletime.start", "title": "Open CompileTime" }],
+      "commands": [{ "command": "waitingroom.start", "title": "Open Waiting Room" }],
       "configuration": {
-        "title": "CompileTime",
+        "title": "Waiting Room",
         "properties": {
-          "compileTime.apiKey": {
+          "waitingRoom.apiKey": {
             "type": "string",
             "description": "Enter your Google Gemini API Key here."
           }

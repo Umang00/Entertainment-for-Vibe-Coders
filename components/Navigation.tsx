@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { View, NavItem } from '../types';
-import { Terminal, Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
+import { Terminal, Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye, User } from 'lucide-react';
 
 interface NavigationProps {
   currentView: View;
@@ -15,20 +16,23 @@ const navItems: NavItem[] = [
   { id: View.TRIVIA, label: 'Geek Trivia', icon: <BrainCircuit size={24} />, description: 'Nerd Check' },
   { id: View.VOID, label: 'The Void', icon: <Eye size={24} />, description: 'Surprise Me' },
   { id: View.ZEN, label: 'Zen Mode', icon: <Wind size={24} />, description: 'Breathe' },
+  { id: View.ABOUT, label: 'Developer', icon: <User size={24} />, description: 'About Me' },
 ];
 
 export const Navigation: React.FC<NavigationProps> = ({ currentView, onNavigate }) => {
   return (
     <div className="w-16 md:w-20 bg-[#0b0f19] flex flex-col items-center py-6 border-r border-gray-800 h-full shrink-0 z-20">
-      <div className="mb-8 text-blue-500 font-bold text-xl tracking-tighter cursor-pointer" onClick={() => onNavigate(View.HOME)}>
-        CT
+      {/* Brand Logo - UT */}
+      <div className="mb-8 text-blue-500 font-black text-2xl tracking-tighter cursor-pointer hover:scale-110 transition-transform duration-300" onClick={() => onNavigate(View.HOME)}>
+        UT
       </div>
-      <div className="flex flex-col gap-6 w-full">
+
+      <div className="flex flex-col gap-6 w-full pb-4">
         {navItems.map((item) => (
           <button
             key={item.id}
             onClick={() => onNavigate(item.id)}
-            className={`w-full h-12 flex items-center justify-center transition-all duration-200 relative group
+            className={`w-full h-12 flex items-center justify-center transition-all duration-200 relative group shrink-0
               ${currentView === item.id 
                 ? 'text-blue-400' 
                 : 'text-gray-600 hover:text-gray-200'
