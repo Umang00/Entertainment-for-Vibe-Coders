@@ -1,38 +1,58 @@
 
-import { GoogleGenAI, Type, Schema, Modality } from "@google/genai";
+import { GoogleGenAI, Type, Schema } from "@google/genai";
 import { TriviaQuestion, StartupIdea, TypingSnippet } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-const MODEL_NAME = 'gemini-2.5-flash';
+type GeminiRuntimeConfig = {
+  apiKey?: string;
+  modelFlash: string;
+};
+
+const runtimeConfig: GeminiRuntimeConfig = {
+  apiKey: process.env.GEMINI_API_KEY || process.env.API_KEY,
+  modelFlash: process.env.GEMINI_MODEL_FLASH || "gemini-3.1-flash-lite-preview",
+};
+
+let ai: GoogleGenAI | null = null;
+let aiApiKey: string | undefined = undefined;
+const configListeners = new Set<(config: GeminiRuntimeConfig) => void>();
+
+const getAi = (): GoogleGenAI | null => {
+  const apiKey = runtimeConfig.apiKey?.trim();
+  if (!apiKey) return null;
+
+  if (!ai || aiApiKey !== apiKey) {
+    ai = new GoogleGenAI({ apiKey });
+    aiApiKey = apiKey;
+  }
+  return ai;
+};
+
+export const setGeminiRuntimeConfig = (next: Partial<GeminiRuntimeConfig>) => {
+  const priorKey = runtimeConfig.apiKey;
+  runtimeConfig.apiKey = next.apiKey ?? runtimeConfig.apiKey;
+  runtimeConfig.modelFlash = next.modelFlash || runtimeConfig.modelFlash;
+
+  if (priorKey !== runtimeConfig.apiKey) {
+    ai = null;
+    aiApiKey = undefined;
+  }
+
+  const snapshot = getGeminiRuntimeConfig();
+  configListeners.forEach((listener) => listener(snapshot));
+};
+
+export const getGeminiRuntimeConfig = (): GeminiRuntimeConfig => ({ ...runtimeConfig });
+
+export const subscribeGeminiConfig = (listener: (config: GeminiRuntimeConfig) => void) => {
+  configListeners.add(listener);
+  listener(getGeminiRuntimeConfig());
+
+  return () => {
+    configListeners.delete(listener);
+  };
+};
 
 export const geminiService = {
-  /**
-   * Fetches raw PCM audio for text-to-speech.
-   * Uses gemini-2.5-flash-preview-tts with the 'Kore' voice (Female/Calm).
-   */
-  async getTTSAudio(text: string): Promise<string | undefined> {
-    try {
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-preview-tts",
-        contents: {
-            parts: [{ text }]
-        },
-        config: {
-          responseModalities: [Modality.AUDIO],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Kore' }
-            }
-          }
-        }
-      });
-      return response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    } catch (error) {
-      console.error("TTS Fetch Error:", error);
-      return undefined;
-    }
-  },
-
   /**
    * Fetches a Pop Culture / Geek Trivia question.
    */
@@ -53,8 +73,11 @@ export const geminiService = {
     };
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: "Generate a fun, entertaining trivia question about Sci-Fi movies, Video Games, Internet Memes, or broad Tech Culture. Do not ask dry Computer Science textbook questions. Make it engaging.",
         config: {
           responseMimeType: "application/json",
@@ -82,8 +105,11 @@ export const geminiService = {
    */
   async getRoast(topic: string): Promise<string> {
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: `Write a short, savage, witty, and funny roast about: "${topic}". Make it sound like a stand-up comedian or a cynical tech twitter user. Keep it under 280 characters.`,
         config: {
           temperature: 1.0,
@@ -114,8 +140,11 @@ export const geminiService = {
     const seed = Math.floor(Math.random() * 1000000);
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: `Generate a unique, edgy, "Blue Ocean" startup idea. Seed: ${seed}
         
         Guidelines:
@@ -163,8 +192,11 @@ export const geminiService = {
     };
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: "Generate a random, clean code snippet for a typing speed test. It should be real, compilable code. Avoid comments to keep it pure code.",
         config: {
           responseMimeType: "application/json",
@@ -193,8 +225,11 @@ export const geminiService = {
     const seed = Math.floor(Math.random() * 1000000);
 
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: `Generate a SHORT (under 40 words), random piece of text for a "Void" transmission.
         Random Seed: ${seed}
         
@@ -220,8 +255,11 @@ export const geminiService = {
    */
   async getDevJoke(): Promise<string> {
     try {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
+      const client = getAi();
+      if (!client) throw new Error("Missing Gemini API key");
+
+      const response = await client.models.generateContent({
+        model: runtimeConfig.modelFlash,
         contents: "Tell me a funny, one-liner joke about software development, git, or programming languages.",
         config: {
           temperature: 1.0,

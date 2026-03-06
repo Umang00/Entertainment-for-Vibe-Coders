@@ -1,15 +1,18 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { View } from './types';
 import { Navigation } from './components/Navigation';
-import { TriviaGame } from './components/TriviaGame';
-import { WhackABug } from './components/WhackABug';
-import { Roast } from './components/Roast';
-import { StartupRoulette } from './components/StartupRoulette';
-import { ZenMode } from './components/ZenMode';
-import { TheVoid } from './components/TheVoid';
-import { AboutDeveloper } from './components/AboutDeveloper';
 import { Gamepad2, Flame, Rocket, BrainCircuit, Wind, Eye } from 'lucide-react';
+import { getGeminiRuntimeConfig, subscribeGeminiConfig } from './services/geminiService';
+import { isExtensionHost, requestExtensionSetApiKey } from './services/hostBridge';
+
+const TriviaGame = lazy(async () => ({ default: (await import('./components/TriviaGame')).TriviaGame }));
+const WhackABug = lazy(async () => ({ default: (await import('./components/WhackABug')).WhackABug }));
+const Roast = lazy(async () => ({ default: (await import('./components/Roast')).Roast }));
+const StartupRoulette = lazy(async () => ({ default: (await import('./components/StartupRoulette')).StartupRoulette }));
+const ZenMode = lazy(async () => ({ default: (await import('./components/ZenMode')).ZenMode }));
+const TheVoid = lazy(async () => ({ default: (await import('./components/TheVoid')).TheVoid }));
+const AboutDeveloper = lazy(async () => ({ default: (await import('./components/AboutDeveloper')).AboutDeveloper }));
 
 // --- Boss Mode Component ---
 const FakeTerminal: React.FC = () => {
@@ -209,6 +212,11 @@ const Dashboard: React.FC<{ onNavigate: (v: View) => void }> = ({ onNavigate }) 
 export default function App() {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [bossMode, setBossMode] = useState(false);
+  const [showApiHelp, setShowApiHelp] = useState(false);
+  const [hasApiKey, setHasApiKey] = useState<boolean>(() => {
+    const key = getGeminiRuntimeConfig().apiKey;
+    return Boolean(key && key.trim().length > 0);
+  });
 
   // Boss Mode Trigger
   useEffect(() => {
@@ -220,6 +228,21 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  useEffect(() => {
+    return subscribeGeminiConfig((config) => {
+      const key = config.apiKey;
+      setHasApiKey(Boolean(key && key.trim().length > 0));
+    });
+  }, []);
+
+  const handleSetApiKey = () => {
+    if (isExtensionHost()) {
+      requestExtensionSetApiKey();
+      return;
+    }
+    setShowApiHelp((prev) => !prev);
+  };
 
   const renderView = () => {
     switch (currentView) {
@@ -244,7 +267,52 @@ export default function App() {
       <Navigation currentView={currentView} onNavigate={setCurrentView} />
       
       <main className="flex-grow h-full overflow-y-auto relative scroll-smooth bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#171e2e] via-[#0b0f19] to-[#0b0f19]">
-         {renderView()}
+         {!hasApiKey && (
+           <div className="sticky top-0 z-20 px-4 pt-4">
+             <div className="mx-auto max-w-6xl rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-amber-100 backdrop-blur-sm">
+               <div className="flex flex-wrap items-center justify-between gap-3">
+                 <p>
+                   API key missing. AI features are running with fallback responses. Add `GEMINI_API_KEY` in `.env` (web) or set key on first extension run.
+                 </p>
+                 <button
+                   type="button"
+                   onClick={handleSetApiKey}
+                   className="rounded-md border border-amber-300/60 bg-amber-300/15 px-3 py-1.5 text-sm font-semibold text-amber-100 transition-colors hover:bg-amber-300/30"
+                 >
+                   Set API Key
+                 </button>
+               </div>
+               {!isExtensionHost() && showApiHelp && (
+                 <div className="mt-3 rounded-lg border border-amber-300/30 bg-black/20 p-3 text-sm">
+                   <p className="mb-2">
+                     Create `.env` in project root and add:
+                   </p>
+                   <pre className="overflow-x-auto rounded bg-black/30 p-2 text-xs text-amber-50">
+GEMINI_API_KEY=your_key_here
+GEMINI_MODEL_FLASH=gemini-3.1-flash-lite-preview
+                   </pre>
+                   <a
+                     href="https://ai.google.dev/gemini-api/docs/api-key"
+                     target="_blank"
+                     rel="noreferrer"
+                     className="mt-2 inline-block underline underline-offset-2 hover:text-amber-200"
+                   >
+                     Open Gemini API key docs
+                   </a>
+                 </div>
+               )}
+             </div>
+           </div>
+         )}
+         <Suspense
+           fallback={
+             <div className="h-full w-full flex items-center justify-center text-gray-400 font-mono text-sm tracking-wider">
+               Loading module...
+             </div>
+           }
+         >
+           {renderView()}
+         </Suspense>
       </main>
     </div>
   );

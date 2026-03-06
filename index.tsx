@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { initHostBridge } from './services/hostBridge';
+import './index.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -13,3 +15,5 @@ root.render(
     <App />
   </React.StrictMode>
 );
+
+initHostBridge();

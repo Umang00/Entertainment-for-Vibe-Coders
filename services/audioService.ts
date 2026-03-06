@@ -1,6 +1,4 @@
 
-import { geminiService } from './geminiService';
-
 export class AudioService {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -8,12 +6,11 @@ export class AudioService {
   
   // --- Asset Cache ---
   private noiseBuffer: AudioBuffer | null = null;
-  private zenBuffers: Map<string, AudioBuffer> = new Map();
-  private isPreloadingZen = false;
   
   // --- Zen Mode State ---
   private droneOscillators: OscillatorNode[] = [];
   private droneGain: GainNode | null = null;
+  private activeZenSource: AudioBufferSourceNode | null = null;
 
   constructor() {
     // Lazy load
@@ -45,42 +42,6 @@ export class AudioService {
     }
   }
 
-  private base64ToBytes(base64: string): Uint8Array {
-    const binaryString = atob(base64);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
-    return bytes;
-  }
-
-  private async decodePCM(base64: string): Promise<AudioBuffer | null> {
-    if (!this.ctx) return null;
-    try {
-        const bytes = this.base64ToBytes(base64);
-        // Gemini TTS defaults: 24kHz, 1 channel, PCM 16-bit
-        const sampleRate = 24000;
-        const numChannels = 1;
-        
-        const dataInt16 = new Int16Array(bytes.buffer);
-        const frameCount = dataInt16.length / numChannels;
-        const buffer = this.ctx.createBuffer(numChannels, frameCount, sampleRate);
-        
-        for (let channel = 0; channel < numChannels; channel++) {
-            const channelData = buffer.getChannelData(channel);
-            for (let i = 0; i < frameCount; i++) {
-                // Convert 16-bit PCM to Float32 [-1.0, 1.0]
-                channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
-            }
-        }
-        return buffer;
-    } catch (e) {
-        console.error("PCM Decode error", e);
-        return null;
-    }
-  }
-
   // --- Public Control ---
 
   public setMuted(muted: boolean) {
@@ -94,46 +55,20 @@ export class AudioService {
     }
   }
 
-  // --- Zen Mode: High Quality Voice ---
+  // --- Zen Mode Voice ---
 
   public async preloadZenVoices() {
-    if (this.isPreloadingZen || this.zenBuffers.size > 0) return;
-    this.isPreloadingZen = true;
-    this.init(); // Ensure ctx exists
-
-    // UPDATED: Longer phrases generate calmer, better prosody and reduce failure rates.
-    const phrases = ["Breathe in deeply", "Hold for a moment", "Exhale slowly"];
-    
-    try {
-      await Promise.all(phrases.map(async (text) => {
-          const base64 = await geminiService.getTTSAudio(text);
-          if (base64) {
-              const buffer = await this.decodePCM(base64);
-              if (buffer) this.zenBuffers.set(text, buffer);
-          }
-      }));
-    } catch (e) {
-      console.error("Failed to preload zen voices", e);
-    } finally {
-      this.isPreloadingZen = false;
-    }
+    // Keep this async hook for component compatibility, but intentionally
+    // avoid remote TTS to ensure one consistent voice source and zero API cost.
+    return;
   }
 
   public playZenVoice(text: string) {
       if (this.isMuted) return;
       this.init();
-      
-      const buffer = this.zenBuffers.get(text);
-      if (buffer && this.ctx && this.masterGain) {
-          // Play cached high-quality voice
-          const src = this.ctx.createBufferSource();
-          src.buffer = buffer;
-          src.connect(this.masterGain);
-          src.start();
-      } else {
-          // Fallback to browser TTS if not loaded yet
-          this.speak(text); 
-      }
+
+      this.stopZenVoicePlayback();
+      this.speak(text);
   }
 
   public startZenDrone() {
@@ -350,6 +285,19 @@ export class AudioService {
     const preferredVoice = voices.find(v => v.name.includes("Google US English") || v.name.includes("Samantha"));
     if (preferredVoice) utterance.voice = preferredVoice;
     window.speechSynthesis.speak(utterance);
+  }
+
+  private stopZenVoicePlayback() {
+    if (this.activeZenSource) {
+      try {
+        this.activeZenSource.stop();
+      } catch {
+        // Source may already be ended.
+      }
+      this.activeZenSource.disconnect();
+      this.activeZenSource = null;
+    }
+    window.speechSynthesis.cancel();
   }
 }
 

@@ -1,0 +1,76 @@
+{
+  "name": "waiting-room-vscode",
+  "displayName": "Waiting Room",
+  "description": "AI-powered developer break room: games, trivia, roasts, startup ideas, and zen mode.",
+  "version": "0.1.4",
+  "icon": "images/icon.png",
+  "license": "MIT",
+  "publisher": "umang00",
+  "homepage": "https://github.com/Umang00/Entertainment-for-Vibe-Coders",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Umang00/Entertainment-for-Vibe-Coders.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Umang00/Entertainment-for-Vibe-Coders/issues"
+  },
+  "qna": false,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "keywords": [
+    "developer",
+    "ai",
+    "gemini",
+    "games",
+    "trivia",
+    "productivity-break"
+  ],
+  "categories": [
+    "Machine Learning",
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:waitingRoom.open",
+    "onCommand:waitingRoom.setApiKey",
+    "onCommand:waitingRoom.clearApiKey"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "waitingRoom.open",
+        "title": "Waiting Room: Open"
+      },
+      {
+        "command": "waitingRoom.setApiKey",
+        "title": "Waiting Room: Set API Key"
+      },
+      {
+        "command": "waitingRoom.clearApiKey",
+        "title": "Waiting Room: Clear API Key"
+      }
+    ],
+    "configuration": {
+      "title": "Waiting Room",
+      "properties": {
+        "waitingRoom.modelFlash": {
+          "type": "string",
+          "default": "gemini-3.1-flash-lite-preview",
+          "description": "Gemini flash model override sent to the web app."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npm run build && npx @vscode/vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.6.2",
+    "typescript": "^5.8.2"
+  }
+}
