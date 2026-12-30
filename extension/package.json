@@ -68,9 +68,9 @@
     "package": "npm run build && npx @vscode/vsce package --allow-missing-repository"
   },
   "devDependencies": {
-    "@types/node": "^22.14.0",
-    "@types/vscode": "^1.90.0",
-    "@vscode/vsce": "^3.6.2",
-    "typescript": "^5.8.2"
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.150.0",
+    "@vscode/vsce": "^3.9.2",
+    "typescript": "^5.9.3"
   }
 }
